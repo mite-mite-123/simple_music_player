@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>安心音楽プレイヤー - 専門家エディション</title>
+    <style>
+        body {
+            background-color: #e0e5ec;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 終了ボタン（右上） */
+        .exit-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+            background-color: #f44336;
+            color: white;
+            font-size: 30px;
+            border-radius: 15px;
+            box-shadow: 4px 4px 10px #a3b1c6, -4px -4px 10px #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* ファイル名表示 */
+        #now-playing {
+            font-size: 32px;
+            font-weight: bold;
+            color: #444;
+            margin-bottom: 40px;
+            text-align: center;
+            width: 80%;
+            height: 50px;
+        }
+
+        /* ボタン共通の立体デザイン */
+        button {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s ease;
+            box-shadow: 8px 8px 15px #a3b1c6, -8px -8px 15px #ffffff;
+            border-radius: 30px;
+        }
+
+        button:active {
+            box-shadow: inset 6px 6px 12px #a3b1c6, inset -6px -6px 12px #ffffff;
+            transform: scale(0.98);
+        }
+
+        /* レイアウト設定 */
+        .controls-container {
+            display: grid;
+            grid-template-areas: 
+                "prev play next"
+                ". pause .";
+            gap: 40px;
+        }
+
+        /* 再生ボタン（青緑） */
+        .play-btn { 
+            grid-area: play; 
+            width: 280px; height: 280px; 
+            background: #20b2aa; 
+            color: white; font-size: 120px; 
+            border-radius: 50%;
+        }
+        
+        /* 一時停止ボタン（黄色） */
+        .pause-btn { 
+            grid-area: pause; 
+            width: 280px; height: 140px; 
+            background: #fdd835; 
+            color: #333; font-size: 80px; 
+            margin-top: 20px;
+        }
+
+        .prev-btn, .next-btn { 
+            width: 180px; height: 180px; 
+            background: #e0e5ec; font-size: 80px; color: #555;
+        }
+        .prev-btn { grid-area: prev; }
+        .next-btn { grid-area: next; }
+
+        .file-input-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<button class="exit-btn" id="exit-btn">✖</button>
+
+<div class="file-input-container">
+    <input type="file" id="folder-input" webkitdirectory directory multiple>
+    <div>← フォルダ読み込み</div>
+</div>
+
+<div id="now-playing">曲を選んでください</div>
+
+<div class="controls-container">
+    <button class="play-btn" id="play-btn">▶</button>
+    <button class="pause-btn" id="pause-btn">Ⅱ</button>
+    <button class="prev-btn" id="prev-btn">⏮</button>
+    <button class="next-btn" id="next-btn">⏭</button>
+</div>
+
+<audio id="audio-player"></audio>
+
+<script>
+    const audio = document.getElementById('audio-player');
+    const playBtn = document.getElementById('play-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const exitBtn = document.getElementById('exit-btn');
+    const titleDisplay = document.getElementById('now-playing');
+    const folderInput = document.getElementById('folder-input');
+
+    let playlist = [];
+    let currentIndex = 0;
+
+    folderInput.addEventListener('change', (e) => {
+        const files = Array.from(e.target.files);
+        playlist = files.filter(file => file.type.startsWith('audio/'));
+        if (playlist.length > 0) {
+            currentIndex = 0;
+            loadSong(currentIndex);
+        }
+    });
+
+    function loadSong(index) {
+        const file = playlist[index];
+        const url = URL.createObjectURL(file);
+        audio.src = url;
+        titleDisplay.textContent = file.name;
+    }
+
+    // 再生のみ
+    playBtn.addEventListener('click', () => {
+        if (playlist.length === 0) return;
+        audio.play();
+    });
+
+    // 一時停止のみ
+    pauseBtn.addEventListener('click', () => {
+        audio.pause();
+    });
+
+    // 次へ
+    nextBtn.addEventListener('click', () => {
+        if (playlist.length === 0) return;
+        currentIndex = (currentIndex + 1) % playlist.length;
+        loadSong(currentIndex);
+        audio.play();
+    });
+
+    // 前へ
+    prevBtn.addEventListener('click', () => {
+        if (playlist.length === 0) return;
+        currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+        loadSong(currentIndex);
+        audio.play();
+    });
+
+    // 終了ボタン（リロードして初期化）
+    exitBtn.addEventListener('click', () => {
+        if(confirm("プレイヤーを終了（リセット）しますか？")) {
+            location.reload();
+        }
+    });
+
+    audio.onended = () => {
+        nextBtn.click();
+    };
+</script>
+
+</body>
+</html>
